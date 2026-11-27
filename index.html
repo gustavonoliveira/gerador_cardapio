@@ -461,6 +461,11 @@
             // ---- Exportação / compartilhamento (1080x1920px = 450x800 * scale 2.4) ----
             const [isSharing, setIsSharing] = useState(false);
             const preparedFileRef = useRef(null); // imagem já gerada, usada se o navegador exigir um 2º toque
+            const [previewUrl, setPreviewUrl] = useState(null); // imagem mostrada para salvar nas Fotos (iPhone)
+            const isIOS = typeof navigator !== 'undefined' && (
+                /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
+            );
             const canNativeShare = typeof navigator !== 'undefined' && !!navigator.share && !!navigator.canShare;
 
             // Se o cardápio mudar, descarta a imagem pré-gerada
@@ -488,6 +493,12 @@
 
             const downloadFile = (file) => {
                 const url = URL.createObjectURL(file);
+                if (isIOS) {
+                    // O iPhone salva downloads em "Arquivos". Para ir às Fotos,
+                    // mostramos a imagem e o usuário segura o dedo sobre ela.
+                    setPreviewUrl(url);
+                    return;
+                }
                 const link = document.createElement('a');
                 link.download = file.name;
                 link.href = url;
@@ -510,6 +521,10 @@
                 try {
                     const canvas = await renderStoryCanvas();
                     const dataUrl = canvas.toDataURL('image/png', 1.0);
+                    if (isIOS) {
+                        setPreviewUrl(dataUrl);
+                        return;
+                    }
                     const link = document.createElement('a');
                     link.download = makeFileName();
                     link.href = dataUrl;
@@ -551,7 +566,7 @@
                     // 2) Sem suporte a compartilhar arquivos: baixa a imagem como antes
                     if (!canNativeShare || !navigator.canShare({ files: [file] })) {
                         downloadFile(file);
-                        showToast('Compartilhamento não disponível aqui. Imagem baixada!', 'error');
+                        showToast(isIOS ? 'Compartilhar não disponível aqui. Salve pela imagem.' : 'Compartilhamento não disponível aqui. Imagem baixada!', 'error');
                         return;
                     }
 
@@ -580,6 +595,28 @@
 
             return (
                 <div className="min-h-screen bg-slate-100 text-slate-800 pb-12">
+                    {/* iPhone: imagem para salvar nas Fotos (segurar o dedo na imagem) */}
+                    {previewUrl && (
+                        <div className="fixed inset-0 z-[60] bg-black/90 flex flex-col items-center justify-center p-4 gap-4">
+                            <p className="text-white text-center text-base font-semibold max-w-xs leading-snug">
+                                Segure o dedo sobre a imagem e toque em <span className="text-pink-300">“Adicionar às Fotos”</span>
+                            </p>
+                            <img
+                                src={previewUrl}
+                                alt="Cardápio para Stories"
+                                className="rounded-xl shadow-2xl"
+                                style={{ maxHeight: '68vh', maxWidth: '100%', width: 'auto', height: 'auto', WebkitTouchCallout: 'default', WebkitUserSelect: 'auto', userSelect: 'auto' }}
+                            />
+                            <button
+                                type="button"
+                                onClick={() => setPreviewUrl(null)}
+                                className="bg-white text-slate-800 font-bold py-3 px-10 rounded-2xl active:scale-95 transition"
+                            >
+                                Fechar
+                            </button>
+                        </div>
+                    )}
+
                     {/* Toast de Notificação */}
                     {toast && (
                         <div className="fixed bottom-5 right-5 z-50 animate-bounce">
@@ -1056,7 +1093,7 @@
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
                                     <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                                 </svg>
-                                {isExporting ? 'Gerando PNG HD...' : 'Baixar Imagem para Stories'}
+                                {isExporting ? 'Gerando PNG HD...' : (isIOS ? 'Salvar nas Fotos' : 'Baixar Imagem para Stories')}
                             </button>
 
                             <p className="text-xs text-slate-500 mt-2 text-center">
