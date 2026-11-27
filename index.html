@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Cardápio para Stories</title>
+    <!-- Ícone e modo "app" ao adicionar à Tela de Início do iPhone -->
+    <link rel="apple-touch-icon" href="data:image/png;base64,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">
+    <link rel="icon" type="image/png" href="data:image/png;base64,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">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Cardápio">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" content="#d914b8">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <!-- Babel para JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <!-- html2canvas para exportação em alta resolução -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin></script>
+    <!-- Fontes Google: Inter (UI) e Montserrat/Poppins (Stories) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:ital,wght@0,700;0,800;0,900;1,700;1,800;1,900&family=Poppins:ital,wght@0,700;0,800;0,900;1,700;1,800;1,900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        .story-font {
+            font-family: 'Montserrat', 'Poppins', sans-serif;
+        }
+
+        /* Canvas exato 9:16 (450x800 -> exportado com scale 2.4 = 1080x1920) */
+        .story-canvas {
+            width: 450px;
+            height: 800px;
+            background: radial-gradient(circle at 20% 20%, #b52bff 0%, transparent 55%),
+                        linear-gradient(165deg, #9d17ff 0%, #d914b8 48%, #ff007f 100%);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 36px 28px;
+            box-sizing: border-box;
+            user-select: none;
+        }
+
+        /* Adesivo Superior */
+        .top-sticker {
+            background-color: #ffffff;
+            color: #000000;
+            padding: 12px 22px;
+            border-radius: 16px;
+            font-weight: 900;
+            font-style: italic;
+            text-align: center;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+            transform: rotate(-1.5deg);
+            max-width: 100%;
+            box-sizing: border-box;
+            white-space: normal;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            line-height: 1.2;
+        }
+
+        /* Selo Inferior */
+        .bottom-sticker {
+            background-color: #ffffff;
+            color: #000000;
+            padding: 12px 22px;
+            border-radius: 16px;
+            font-weight: 900;
+            font-style: italic;
+            text-align: left;
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
+            transform: rotate(-5deg);
+            transform-origin: bottom left;
+            display: inline-block;
+            max-width: 85%;
+            box-sizing: border-box;
+            white-space: pre-line;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            line-height: 1.15;
+            margin-left: 6px;
+        }
+
+        /* Texto dos produtos blindado contra corte lateral e itálico */
+        .product-text-block {
+            width: 100%;
+            max-width: 100%;
+            min-width: 0;
+            box-sizing: border-box;
+            white-space: normal;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            padding-left: 6px;
+            padding-right: 10px; /* Folga extra à direita para a inclinação do itálico */
+            color: #ffffff;
+            font-weight: 800;
+            font-style: italic;
+            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
+            line-height: 1.22;
+        }
+
+        /* Scrollbar discreta para a lista de estoque */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useLayoutEffect, useRef } = React;
+
+        const STORAGE_KEY_INVENTORY = 'menuInventory_v2';
+        const STORAGE_KEY_SELECTED = 'menuSelectedIds_v2';
+
+        const DEFAULT_ITEMS = [];
+
+        /**
+         * Redimensiona e comprime imagens via HTML5 Canvas antes de salvar no localStorage,
+         * evitando estourar o limite de armazenamento do navegador.
+         */
+        function compressImageFile(file, maxDimension = 400, quality = 0.82) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onerror = () => reject(new Error('Falha ao ler a imagem selecionada.'));
+                reader.onload = (event) => {
+                    const img = new Image();
+                    img.onerror = () => reject(new Error('Formato de imagem inválido.'));
+                    img.onload = () => {
+                        let width = img.width;
+                        let height = img.height;
+
+                        if (width > maxDimension || height > maxDimension) {
+                            if (width > height) {
+                                height = Math.round((height * maxDimension) / width);
+                                width = maxDimension;
+                            } else {
+                                width = Math.round((width * maxDimension) / height);
+                                height = maxDimension;
+                            }
+                        }
+
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+
+                        // Exporta em JPEG otimizado para alta compatibilidade com localStorage e html2canvas
+                        const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+                        resolve(compressedDataUrl);
+                    };
+                    img.src = event.target.result;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        function App() {
+            // Estados principais
+            const [inventory, setInventory] = useState([]);
+            const [selectedIds, setSelectedIds] = useState([]);
+            const [isLoaded, setIsLoaded] = useState(false);
+
+            // Textos fixos personalizáveis
+            const [topBannerText, setTopBannerText] = useState('');
+            const [bottomBadgeText, setBottomBadgeText] = useState('');
+
+            // Estados do formulário de produto
+            const [formName, setFormName] = useState('');
+            const [formPrice, setFormPrice] = useState('');
+            const [formImage, setFormImage] = useState('');
+            const [editingId, setEditingId] = useState(null);
+            const [isCompressing, setIsCompressing] = useState(false);
+
+            // Feedback visual (Toast sem alert())
+            const [toast, setToast] = useState(null);
+            const [isExporting, setIsExporting] = useState(false);
+
+            // Estados de auto-ajuste dinâmico do cardápio
+            const [fontSize, setFontSize] = useState(24);
+            const [photoSize, setPhotoSize] = useState(76);
+            const [itemGap, setItemGap] = useState(20);
+            const [topBannerFontSize, setTopBannerFontSize] = useState(22);
+
+            // Escala responsiva da pré-visualização na tela
+            const [previewScale, setPreviewScale] = useState(1);
+
+            // Refs para medição e captura
+            const storyCanvasRef = useRef(null);
+            const middleAreaRef = useRef(null);
+            const innerListRef = useRef(null);
+            const previewStageWrapperRef = useRef(null);
+            const formSectionRef = useRef(null);
+            const fileInputRef = useRef(null);
+
+            const showToast = (message, type = 'success') => {
+                setToast({ message, type });
+            };
+
+            useEffect(() => {
+                if (!toast) return;
+                const timer = setTimeout(() => setToast(null), 3500);
+                return () => clearTimeout(timer);
+            }, [toast]);
+
+            // Carregar dados iniciais do localStorage
+            useEffect(() => {
+                try {
+                    const savedInventory = localStorage.getItem(STORAGE_KEY_INVENTORY);
+                    const savedSelected = localStorage.getItem(STORAGE_KEY_SELECTED);
+
+                    if (savedInventory !== null) {
+                        const parsedInventory = JSON.parse(savedInventory);
+                        setInventory(parsedInventory);
+                        if (savedSelected !== null) {
+                            setSelectedIds(JSON.parse(savedSelected));
+                        } else {
+                            setSelectedIds(parsedInventory.map(item => item.id));
+                        }
+                    } else {
+                        // Pré-carrega os 5 itens iniciais quando localStorage está vazio
+                        setInventory(DEFAULT_ITEMS);
+                        setSelectedIds(DEFAULT_ITEMS.map(item => item.id));
+                    }
+                } catch (err) {
+                    console.error('Erro ao ler localStorage:', err);
+                    setInventory(DEFAULT_ITEMS);
+                    setSelectedIds(DEFAULT_ITEMS.map(item => item.id));
+                } finally {
+                    setIsLoaded(true);
+                }
+            }, []);
+
+            // Salvar inventário no localStorage
+            useEffect(() => {
+                if (!isLoaded) return;
+                try {
+                    localStorage.setItem(STORAGE_KEY_INVENTORY, JSON.stringify(inventory));
+                } catch (err) {
+                    console.error('Erro ao salvar inventário:', err);
+                    showToast('Memória do navegador cheia. Remova algumas fotos antigas.', 'error');
+                }
+            }, [inventory, isLoaded]);
+
+            // Salvar seleção do dia no localStorage
+            useEffect(() => {
+                if (!isLoaded) return;
+                try {
+                    localStorage.setItem(STORAGE_KEY_SELECTED, JSON.stringify(selectedIds));
+                } catch (err) {
+                    console.error('Erro ao salvar seleção:', err);
+                }
+            }, [selectedIds, isLoaded]);
+
+            // Calcular escala visual responsiva para que o cardápio 450x800 caiba em qualquer tela sem scroll horizontal
+            useEffect(() => {
+                const updatePreviewScale = () => {
+                    if (!previewStageWrapperRef.current) return;
+                    const availableWidth = previewStageWrapperRef.current.clientWidth;
+                    // Deixa margem para a borda do mockup
+                    const maxCanvasWidth = Math.max(240, availableWidth - 24);
+                    const nextScale = Math.min(0.82, maxCanvasWidth / 450);
+                    setPreviewScale(nextScale);
+                };
+
+                updatePreviewScale();
+                window.addEventListener('resize', updatePreviewScale);
+                return () => window.removeEventListener('resize', updatePreviewScale);
+            }, []);
+
+            const selectedItems = inventory.filter(item => selectedIds.includes(item.id));
+
+            // Reinicia os tamanhos base sempre que os itens selecionados ou textos mudam
+            useLayoutEffect(() => {
+                setFontSize(24);
+                setPhotoSize(76);
+                setItemGap(20);
+            }, [selectedIds, inventory, topBannerText, bottomBadgeText]);
+
+            // Ajusta tamanho da fonte do banner superior se o texto ficar muito extenso
+            useLayoutEffect(() => {
+                const len = topBannerText.trim().length;
+                if (len > 45) {
+                    setTopBannerFontSize(16);
+                } else if (len > 34) {
+                    setTopBannerFontSize(19);
+                } else {
+                    setTopBannerFontSize(22);
+                }
+            }, [topBannerText]);
+
+            // Algoritmo iterativo de auto-ajuste: garante que scrollHeight <= clientHeight e scrollWidth <= clientWidth
+            useLayoutEffect(() => {
+                const middleEl = middleAreaRef.current;
+                const innerEl = innerListRef.current;
+                if (!middleEl || !innerEl || selectedItems.length === 0) return;
+
+                const availableHeight = middleEl.clientHeight;
+                const availableWidth = middleEl.clientWidth;
+                const contentHeight = innerEl.scrollHeight;
+                const contentWidth = innerEl.scrollWidth;
+
+                const overflowsHeight = contentHeight > availableHeight - 4;
+                const overflowsWidth = contentWidth > availableWidth;
+
+                if ((overflowsHeight || overflowsWidth) && fontSize > 11) {
+                    const nextFont = fontSize - 1;
+                    const ratio = nextFont / 24;
+                    const nextPhoto = Math.max(32, Math.round(76 * ratio));
+                    const nextGap = Math.max(4, Math.round(20 * ratio));
+
+                    setFontSize(nextFont);
+                    setPhotoSize(nextPhoto);
+                    setItemGap(nextGap);
+                }
+            }, [fontSize, photoSize, itemGap, selectedItems, topBannerText, bottomBadgeText]);
+
+            // Upload e compressão de foto
+            const handlePhotoUpload = async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+
+                setIsCompressing(true);
+                try {
+                    const compressed = await compressImageFile(file, 400, 0.82);
+                    setFormImage(compressed);
+                    showToast('Foto otimizada e carregada!');
+                } catch (err) {
+                    showToast(err.message || 'Erro ao processar a foto.', 'error');
+                } finally {
+                    setIsCompressing(false);
+                    if (fileInputRef.current) {
+                        fileInputRef.current.value = '';
+                    }
+                }
+            };
+
+            const handleRemoveFormPhoto = () => {
+                setFormImage('');
+                if (fileInputRef.current) {
+                    fileInputRef.current.value = '';
+                }
+            };
+
+            // Adicionar ou salvar edição de produto
+            const handleSaveProduct = (e) => {
+                e.preventDefault();
+                const cleanName = formName.trim();
+                const cleanPrice = formPrice.trim();
+
+                if (!cleanName || !cleanPrice) {
+                    showToast('Preencha o nome e o valor do produto.', 'error');
+                    return;
+                }
+
+                if (editingId) {
+                    setInventory(prev =>
+                        prev.map(item =>
+                            item.id === editingId
+                                ? { ...item, name: cleanName, price: cleanPrice, image: formImage }
+                                : item
+                        )
+                    );
+                    setEditingId(null);
+                    showToast('Produto atualizado com sucesso!');
+                } else {
+                    const newProduct = {
+                        id: Date.now().toString(),
+                        name: cleanName,
+                        price: cleanPrice,
+                        image: formImage,
+                    };
+                    setInventory(prev => [...prev, newProduct]);
+                    setSelectedIds(prev => [...prev, newProduct.id]);
+                    showToast('Produto adicionado ao cardápio!');
+                }
+
+                setFormName('');
+                setFormPrice('');
+                setFormImage('');
+            };
+
+            const handleStartEdit = (item) => {
+                setEditingId(item.id);
+                setFormName(item.name);
+                setFormPrice(item.price);
+                setFormImage(item.image || '');
+                formSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            };
+
+            const handleCancelEdit = () => {
+                setEditingId(null);
+                setFormName('');
+                setFormPrice('');
+                setFormImage('');
+            };
+
+            const handleDeleteProduct = (id) => {
+                setInventory(prev => prev.filter(item => item.id !== id));
+                setSelectedIds(prev => prev.filter(selectedId => selectedId !== id));
+                if (editingId === id) {
+                    handleCancelEdit();
+                }
+                showToast('Produto excluído.');
+            };
+
+            const handleToggleSelect = (id) => {
+                setSelectedIds(prev =>
+                    prev.includes(id) ? prev.filter(item => item !== id) : [...prev, id]
+                );
+            };
+
+            // Move um produto uma posição para cima (-1) ou para baixo (+1).
+            // A ordem da lista é a mesma ordem usada no cardápio.
+            const handleMoveItem = (id, direction) => {
+                setInventory(prev => {
+                    const from = prev.findIndex(item => item.id === id);
+                    const to = from + direction;
+                    if (from < 0 || to < 0 || to >= prev.length) return prev;
+                    const next = [...prev];
+                    [next[from], next[to]] = [next[to], next[from]];
+                    return next;
+                });
+            };
+
+            const handleSelectAll = () => {
+                setSelectedIds(inventory.map(item => item.id));
+            };
+
+            const handleDeselectAll = () => {
+                setSelectedIds([]);
+            };
+
+            // ---- Exportação / compartilhamento (1080x1920px = 450x800 * scale 2.4) ----
+            const [isSharing, setIsSharing] = useState(false);
+            const preparedFileRef = useRef(null); // imagem já gerada, usada se o navegador exigir um 2º toque
+            const canNativeShare = typeof navigator !== 'undefined' && !!navigator.share && !!navigator.canShare;
+
+            // Se o cardápio mudar, descarta a imagem pré-gerada
+            useEffect(() => {
+                preparedFileRef.current = null;
+            }, [inventory, selectedIds, topBannerText, bottomBadgeText]);
+
+            const renderStoryCanvas = () => html2canvas(storyCanvasRef.current, {
+                width: 450,
+                height: 800,
+                scale: 2.4,
+                useCORS: true,
+                backgroundColor: null,
+                logging: false,
+                onclone: (clonedDoc) => {
+                    // Remove qualquer escala visual no clone para captura 1:1 sem distorção
+                    const clonedWrapper = clonedDoc.getElementById('story-transform-wrapper');
+                    if (clonedWrapper) {
+                        clonedWrapper.style.transform = 'none';
+                        clonedWrapper.style.width = '450px';
+                        clonedWrapper.style.height = '800px';
+                    }
+                }
+            });
+
+            const downloadFile = (file) => {
+                const url = URL.createObjectURL(file);
+                const link = document.createElement('a');
+                link.download = file.name;
+                link.href = url;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                setTimeout(() => URL.revokeObjectURL(url), 2000);
+            };
+
+            const makeFileName = () => `cardapio-stories-${new Date().toISOString().slice(0, 10)}.png`;
+
+            const handleDownloadPNG = async () => {
+                if (!storyCanvasRef.current) return;
+                if (selectedItems.length === 0) {
+                    showToast('Selecione pelo menos 1 item para gerar o cardápio.', 'error');
+                    return;
+                }
+
+                setIsExporting(true);
+                try {
+                    const canvas = await renderStoryCanvas();
+                    const dataUrl = canvas.toDataURL('image/png', 1.0);
+                    const link = document.createElement('a');
+                    link.download = makeFileName();
+                    link.href = dataUrl;
+                    document.body.appendChild(link);
+                    link.click();
+                    document.body.removeChild(link);
+
+                    showToast('Imagem 1080×1920px salva com sucesso!');
+                } catch (err) {
+                    console.error('Erro ao exportar PNG:', err);
+                    showToast('Erro ao gerar a imagem. Tente novamente.', 'error');
+                } finally {
+                    setIsExporting(false);
+                }
+            };
+
+            // Abre a folha de compartilhamento do celular (Instagram > Stories)
+            const handleSharePNG = async () => {
+                if (!storyCanvasRef.current) return;
+                if (selectedItems.length === 0) {
+                    showToast('Selecione pelo menos 1 item para gerar o cardápio.', 'error');
+                    return;
+                }
+
+                setIsSharing(true);
+                try {
+                    // 1) Usa a imagem já pronta (2º toque) ou gera uma nova
+                    let file = preparedFileRef.current;
+                    const usedPrepared = !!file;
+                    preparedFileRef.current = null;
+
+                    if (!file) {
+                        const canvas = await renderStoryCanvas();
+                        const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/png', 1.0));
+                        if (!blob) throw new Error('Falha ao gerar a imagem');
+                        file = new File([blob], makeFileName(), { type: 'image/png' });
+                    }
+
+                    // 2) Sem suporte a compartilhar arquivos: baixa a imagem como antes
+                    if (!canNativeShare || !navigator.canShare({ files: [file] })) {
+                        downloadFile(file);
+                        showToast('Compartilhamento não disponível aqui. Imagem baixada!', 'error');
+                        return;
+                    }
+
+                    // 3) Compartilha
+                    try {
+                        await navigator.share({ files: [file] });
+                        showToast(usedPrepared ? 'Pronto!' : 'Escolha Instagram > Stories para publicar 🎉');
+                    } catch (shareErr) {
+                        if (shareErr.name === 'AbortError') return; // usuário fechou a folha
+                        if (shareErr.name === 'NotAllowedError' && !usedPrepared) {
+                            // Alguns navegadores exigem que o share ocorra logo após o toque.
+                            // Guarda a imagem e pede um novo toque (agora é instantâneo).
+                            preparedFileRef.current = file;
+                            showToast('Imagem pronta! Toque de novo para compartilhar.');
+                            return;
+                        }
+                        throw shareErr;
+                    }
+                } catch (err) {
+                    console.error('Erro ao compartilhar:', err);
+                    showToast('Não foi possível compartilhar. Tente baixar a imagem.', 'error');
+                } finally {
+                    setIsSharing(false);
+                }
+            };
+
+            return (
+                <div className="min-h-screen bg-slate-100 text-slate-800 pb-12">
+                    {/* Toast de Notificação */}
+                    {toast && (
+                        <div className="fixed bottom-5 right-5 z-50 animate-bounce">
+                            <div
+                                className={`px-5 py-3 rounded-xl shadow-xl font-medium text-sm text-white flex items-center gap-2 ${
+                                    toast.type === 'error' ? 'bg-red-600' : 'bg-slate-900'
+                                }`}
+                            >
+                                <span>{toast.type === 'error' ? '⚠️' : '✅'}</span>
+                                <span>{toast.message}</span>
+                            </div>
+                        </div>
+                    )}
+
+                    {/* Cabeçalho */}
+                    <header className="bg-white border-b border-slate-200 sticky top-0 z-30">
+                        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-4 flex flex-wrap items-center justify-between gap-3">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-purple-600 to-pink-500 flex items-center justify-center text-white text-xl shadow-sm">
+                                    🍰
+                                </div>
+                                <div>
+                                    <h1 className="text-lg sm:text-xl font-bold text-slate-900 leading-tight">
+                                        Gerador de Cardápio Stories
+                                    </h1>
+                                    <p className="text-xs text-slate-500">
+                                        Formato Instagram 9:16 • Exportação HD 1080×1920px
+                                    </p>
+                                </div>
+                            </div>
+                            <span className="text-xs font-medium bg-pink-50 text-pink-700 border border-pink-200 px-3 py-1.5 rounded-full">
+                                {selectedItems.length} {selectedItems.length === 1 ? 'item selecionado' : 'itens selecionados'}
+                            </span>
+                        </div>
+                    </header>
+
+                    {/* Conteúdo Principal */}
+                    <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+                        
+                        {/* Coluna Esquerda: Controles e Cadastro (7 colunas no desktop) */}
+                        <div className="lg:col-span-7 space-y-6">
+                            
+                            {/* Bloco 1: Textos Fixos */}
+                            <section className="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200/80">
+                                <h2 className="text-base font-bold text-slate-900 mb-4 flex items-center gap-2">
+                                    <span className="w-6 h-6 rounded-full bg-purple-100 text-purple-700 text-xs font-extrabold flex items-center justify-center">1</span>
+                                    Textos Fixos do Cardápio
+                                </h2>
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                    <div>
+                                        <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                                            Banner Superior
+                                        </label>
+                                        <input
+                                            type="text"
+                                            value={topBannerText}
+                                            onChange={(e) => setTopBannerText(e.target.value)}
+                                            placeholder="Ex: Aberto até às 18h 💕"
+                                            className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition"
+                                        />
+                                    </div>
+                                    <div>
+                                        <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
+                                            Selo Inferior (Use Enter para 2 linhas)
+                                        </label>
+                                        <textarea
+                                            rows="2"
+                                            value={bottomBadgeText}
+                                            onChange={(e) => setBottomBadgeText(e.target.value)}
+                                            placeholder="Ex: Delivery&#10;Retirada"
+                                            className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition resize-none"
+                                        />
+                                    </div>
+                                </div>
+                            </section>
+
+                            {/* Bloco 2: Cadastro / Edição de Produto */}
+                            <section
+                                ref={formSectionRef}
+                                className={`bg-white p-5 sm:p-6 rounded-2xl shadow-sm border transition ${
+                                    editingId ? 'border-blue-400 ring-2 ring-blue-100' : 'border-slate-200/80'
+                                }`}
+                            >
+                                <div className="flex items-center justify-between mb-4">
+                                    <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                                        <span className="w-6 h-6 rounded-full bg-pink-100 text-pink-700 text-xs font-extrabold flex items-center justify-center">2</span>
+                                        {editingId ? 'Editando Produto' : 'Cadastrar Novo Produto'}
+                                    </h2>
+                                    {editingId && (
+                                        <span className="text-xs font-semibold text-blue-600 bg-blue-50 px-2.5 py-1 rounded-lg">
+                                            Modo Edição
+                                        </span>
+                                    )}
+                                </div>
+
+                                <form onSubmit={handleSaveProduct} className="space-y-4">
+                                    <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                                        <div className="sm:col-span-8">
+                                            <label className="block text-xs font-semibold text-slate-600 mb-1">
+                                                Nome / Descrição do Produto
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={formName}
+                                                onChange={(e) => setFormName(e.target.value)}
+                                                placeholder="Ex: Nome do produto"
+                                                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition"
+                                            />
+                                        </div>
+                                        <div className="sm:col-span-4">
+                                            <label className="block text-xs font-semibold text-slate-600 mb-1">
+                                                Preço (R$)
+                                            </label>
+                                            <input
+                                                type="text"
+                                                value={formPrice}
+                                                onChange={(e) => setFormPrice(e.target.value)}
+                                                placeholder="Ex: 15,00"
+                                                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition"
+                                            />
+                                        </div>
+                                    </div>
+
+                                    {/* Upload / Preview / Remoção de Foto */}
+                                    <div className="flex flex-wrap items-center gap-3 pt-1">
+                                        <label className="flex-1 min-w-[200px] cursor-pointer bg-slate-50 hover:bg-slate-100 border border-dashed border-slate-300 hover:border-pink-400 rounded-xl px-4 py-2.5 text-center transition flex items-center justify-center gap-2">
+                                            <span className="text-base">📷</span>
+                                            <span className="text-xs sm:text-sm font-medium text-slate-700">
+                                                {isCompressing
+                                                    ? 'Otimizando imagem...'
+                                                    : formImage
+                                                    ? 'Trocar foto do produto'
+                                                    : 'Adicionar foto (Opcional)'}
+                                            </span>
+                                            <input
+                                                ref={fileInputRef}
+                                                type="file"
+                                                accept="image/*"
+                                                onChange={handlePhotoUpload}
+                                                disabled={isCompressing}
+                                                className="hidden"
+                                            />
+                                        </label>
+
+                                        {formImage && (
+                                            <div className="flex items-center gap-2 bg-slate-100 p-1.5 pr-3 rounded-xl border border-slate-200">
+                                                <img
+                                                    src={formImage}
+                                                    alt="Prévia"
+                                                    className="w-10 h-10 rounded-lg object-cover border border-white shadow-sm"
+                                                />
+                                                <button
+                                                    type="button"
+                                                    onClick={handleRemoveFormPhoto}
+                                                    className="text-xs font-semibold text-red-600 hover:text-red-700 px-1.5 py-1 rounded hover:bg-red-50 transition"
+                                                    title="Remover foto"
+                                                >
+                                                    Remover foto
+                                                </button>
+                                            </div>
+                                        )}
+
+                                        <div className="flex items-center gap-2 ml-auto">
+                                            {editingId && (
+                                                <button
+                                                    type="button"
+                                                    onClick={handleCancelEdit}
+                                                    className="px-4 py-2.5 text-sm font-semibold text-slate-600 bg-slate-200 hover:bg-slate-300 rounded-xl transition"
+                                                >
+                                                    Cancelar
+                                                </button>
+                                            )}
+                                            <button
+                                                type="submit"
+                                                disabled={isCompressing}
+                                                className="px-6 py-2.5 text-sm font-bold text-white bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700 rounded-xl shadow-sm transition disabled:opacity-50"
+                                            >
+                                                {editingId ? 'Salvar Alterações' : '+ Adicionar'}
+                                            </button>
+                                        </div>
+                                    </div>
+                                </form>
+                            </section>
+
+                            {/* Bloco 3: Lista de Produtos Cadastrados */}
+                            <section className="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-slate-200/80">
+                                <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
+                                    <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
+                                        <span className="w-6 h-6 rounded-full bg-purple-100 text-purple-700 text-xs font-extrabold flex items-center justify-center">3</span>
+                                        Produtos Salvos ({inventory.length})
+                                    </h2>
+
+                                    <div className="flex items-center gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={handleSelectAll}
+                                            className="text-xs font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 px-3 py-1.5 rounded-lg transition"
+                                        >
+                                            Marcar todos
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={handleDeselectAll}
+                                            className="text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg transition"
+                                        >
+                                            Desmarcar todos
+                                        </button>
+                                    </div>
+                                </div>
+
+                                <p className="text-xs text-slate-500 mb-4">
+                                    Marque os itens que vão aparecer no cardápio de hoje e use as setas ▲ ▼ para definir a ordem em que aparecem. Tudo fica salvo automaticamente no seu navegador.
+                                </p>
+
+                                <div className="space-y-2.5 max-h-[380px] overflow-y-auto pr-1 custom-scrollbar">
+                                    {inventory.map((item, index) => {
+                                        const isChecked = selectedIds.includes(item.id);
+                                        return (
+                                            <div
+                                                key={item.id}
+                                                className={`flex items-center justify-between gap-3 p-3 rounded-xl border transition ${
+                                                    isChecked
+                                                        ? 'bg-pink-50/40 border-pink-200'
+                                                        : 'bg-slate-50 border-slate-200/70 opacity-75'
+                                                }`}
+                                            >
+                                                <label className="flex items-center gap-3 flex-1 min-w-0 cursor-pointer">
+                                                    <input
+                                                        type="checkbox"
+                                                        checked={isChecked}
+                                                        onChange={() => handleToggleSelect(item.id)}
+                                                        className="w-5 h-5 rounded text-pink-600 focus:ring-pink-500 cursor-pointer shrink-0"
+                                                    />
+
+                                                    {item.image ? (
+                                                        <img
+                                                            src={item.image}
+                                                            alt={item.name}
+                                                            className="w-12 h-12 rounded-xl object-cover border border-slate-200 shadow-sm shrink-0"
+                                                        />
+                                                    ) : (
+                                                        <div className="w-12 h-12 rounded-xl bg-slate-200/70 flex items-center justify-center text-slate-400 text-lg shrink-0">
+                                                            🧁
+                                                        </div>
+                                                    )}
+
+                                                    <div className="min-w-0 flex-1">
+                                                        <p className="text-sm font-semibold text-slate-800 break-words leading-snug">
+                                                            {item.name}
+                                                        </p>
+                                                        <p className="text-xs font-bold text-pink-600 mt-0.5">
+                                                            R$ {item.price}
+                                                        </p>
+                                                    </div>
+                                                </label>
+
+                                                <div className="flex items-center gap-1 shrink-0">
+                                                    <div className="flex flex-col gap-1">
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleMoveItem(item.id, -1)}
+                                                            disabled={index === 0}
+                                                            className="w-9 h-8 text-xs text-slate-600 bg-white border border-slate-200 hover:bg-purple-50 hover:text-purple-700 rounded-lg transition active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
+                                                            title="Subir no cardápio"
+                                                            aria-label="Subir no cardápio"
+                                                        >
+                                                            ▲
+                                                        </button>
+                                                        <button
+                                                            type="button"
+                                                            onClick={() => handleMoveItem(item.id, 1)}
+                                                            disabled={index === inventory.length - 1}
+                                                            className="w-9 h-8 text-xs text-slate-600 bg-white border border-slate-200 hover:bg-purple-50 hover:text-purple-700 rounded-lg transition active:scale-95 disabled:opacity-30 disabled:cursor-not-allowed"
+                                                            title="Descer no cardápio"
+                                                            aria-label="Descer no cardápio"
+                                                        >
+                                                            ▼
+                                                        </button>
+                                                    </div>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleStartEdit(item)}
+                                                        className="p-2.5 text-slate-500 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition"
+                                                        title="Editar produto"
+                                                    >
+                                                        ✏️
+                                                    </button>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => handleDeleteProduct(item.id)}
+                                                        className="p-2.5 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-xl transition"
+                                                        title="Excluir produto"
+                                                    >
+                                                        🗑️
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        );
+                                    })}
+
+                                    {inventory.length === 0 && (
+                                        <div className="text-center py-8 bg-slate-50 rounded-xl border border-dashed border-slate-300">
+                                            <p className="text-sm text-slate-500">Nenhum produto cadastrado.</p>
+                                            <p className="text-xs text-slate-400 mt-1">Use o formulário acima para adicionar seus itens.</p>
+                                        </div>
+                                    )}
+                                </div>
+                            </section>
+                        </div>
+
+                        {/* Coluna Direita: Pré-visualização Stories 9:16 e Exportação (5 colunas no desktop) */}
+                        <div className="lg:col-span-5 flex flex-col items-center lg:sticky lg:top-24" ref={previewStageWrapperRef}>
+                            <div className="bg-slate-900 p-3 rounded-[2rem] shadow-2xl border-4 border-slate-800 inline-flex items-center justify-center">
+                                {/* Container com dimensões proporcionais à escala visual */}
+                                <div
+                                    style={{
+                                        width: `${450 * previewScale}px`,
+                                        height: `${800 * previewScale}px`,
+                                        position: 'relative',
+                                        overflow: 'hidden',
+                                        borderRadius: '1.25rem',
+                                    }}
+                                >
+                                    <div
+                                        id="story-transform-wrapper"
+                                        style={{
+                                            width: '450px',
+                                            height: '800px',
+                                            transform: `scale(${previewScale})`,
+                                            transformOrigin: 'top left',
+                                        }}
+                                    >
+                                        {/* CANVAS OFICIAL DO CARDÁPIO (450x800px exatos) */}
+                                        <div ref={storyCanvasRef} className="story-canvas story-font">
+                                            
+                                            {/* 1) TOPO: Banner Branco Inclinado (flex-shrink: 0) */}
+                                            {topBannerText.trim() && (
+                                                <div className="w-full flex justify-center shrink-0">
+                                                    <div
+                                                        className="top-sticker"
+                                                        style={{ fontSize: `${topBannerFontSize}px` }}
+                                                    >
+                                                        {topBannerText}
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                            {/* 2) MIOLO DOS PRODUTOS: Área estritamente delimitada (flex: 1, min-height: 0) */}
+                                            <div
+                                                ref={middleAreaRef}
+                                                style={{
+                                                    flex: 1,
+                                                    minHeight: 0,
+                                                    width: '100%',
+                                                    display: 'flex',
+                                                    flexDirection: 'column',
+                                                    justifyContent: 'center',
+                                                    overflow: 'hidden',
+                                                    margin: '16px 0',
+                                                    boxSizing: 'border-box',
+                                                }}
+                                            >
+                                                <div
+                                                    ref={innerListRef}
+                                                    style={{
+                                                        width: '100%',
+                                                        maxWidth: '100%',
+                                                        display: 'flex',
+                                                        flexDirection: 'column',
+                                                        gap: `${itemGap}px`,
+                                                        boxSizing: 'border-box',
+                                                    }}
+                                                >
+                                                    {selectedItems.map(item => (
+                                                        <div
+                                                            key={item.id}
+                                                            style={{
+                                                                width: '100%',
+                                                                maxWidth: '100%',
+                                                                display: 'flex',
+                                                                alignItems: 'center',
+                                                                justifyContent: item.image ? 'flex-start' : 'center',
+                                                                boxSizing: 'border-box',
+                                                                paddingLeft: '4px',
+                                                                paddingRight: '4px',
+                                                            }}
+                                                        >
+                                                            {item.image && (
+                                                                <img
+                                                                    src={item.image}
+                                                                    alt=""
+                                                                    style={{
+                                                                        width: `${photoSize}px`,
+                                                                        height: `${photoSize}px`,
+                                                                        borderRadius: `${Math.max(10, Math.round(photoSize * 0.22))}px`,
+                                                                        objectFit: 'cover',
+                                                                        flexShrink: 0,
+                                                                        marginRight: `${Math.max(10, Math.round(fontSize * 0.65))}px`,
+                                                                        border: `${photoSize >= 50 ? 3 : 2}px solid #ffffff`,
+                                                                        boxShadow: '0 4px 12px rgba(0, 0, 0, 0.24)',
+                                                                    }}
+                                                                />
+                                                            )}
+
+                                                            <div
+                                                                className="product-text-block"
+                                                                style={{
+                                                                    fontSize: `${fontSize}px`,
+                                                                    textAlign: item.image ? 'left' : 'center',
+                                                                    flex: item.image ? '1 1 0%' : '0 1 100%',
+                                                                }}
+                                                            >
+                                                                <div>{item.name}</div>
+                                                                <div style={{ marginTop: '2px' }}>
+                                                                    R$ {item.price}
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    ))}
+
+                                                    {selectedItems.length === 0 && (
+                                                        <div
+                                                            className="product-text-block"
+                                                            style={{ fontSize: '20px', textAlign: 'center', opacity: 0.85 }}
+                                                        >
+                                                            Marque os produtos ao lado para montar seu cardápio ✨
+                                                        </div>
+                                                    )}
+                                                </div>
+                                            </div>
+
+                                            {/* 3) RODAPÉ: Selo Branco Inferior Esquerdo (flex-shrink: 0) */}
+                                            {bottomBadgeText.trim() && (
+                                                <div className="w-full flex justify-start shrink-0 pt-1">
+                                                    <div
+                                                        className="bottom-sticker"
+                                                        style={{ fontSize: '24px' }}
+                                                    >
+                                                        {bottomBadgeText}
+                                                    </div>
+                                                </div>
+                                            )}
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Botão: Compartilhar direto no Instagram (celular) */}
+                            <button
+                                type="button"
+                                onClick={handleSharePNG}
+                                disabled={isSharing || isExporting || selectedItems.length === 0}
+                                className="mt-5 w-full max-w-sm bg-gradient-to-r from-purple-600 via-pink-600 to-rose-600 hover:from-purple-700 hover:to-rose-700 text-white font-bold text-base py-4 px-6 rounded-2xl shadow-lg hover:shadow-xl transform active:scale-95 transition flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M8.7 10.7l6.6-3.4m0 9.4l-6.6-3.4M18 5a2 2 0 11-4 0 2 2 0 014 0zM8 12a2 2 0 11-4 0 2 2 0 014 0zm10 7a2 2 0 11-4 0 2 2 0 014 0z" />
+                                </svg>
+                                {isSharing ? 'Preparando...' : 'Compartilhar no Instagram'}
+                            </button>
+                            {!canNativeShare && (
+                                <p className="text-xs text-amber-600 mt-2 text-center max-w-sm">
+                                    Este navegador não permite compartilhar direto (precisa de celular e conexão https). Nesse caso a imagem será baixada.
+                                </p>
+                            )}
+
+                            {/* Botão de Exportação PNG */}
+                            <button
+                                type="button"
+                                onClick={handleDownloadPNG}
+                                disabled={isExporting || isSharing || selectedItems.length === 0}
+                                className="mt-3 w-full max-w-sm bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm py-3 px-6 rounded-2xl shadow-sm transform active:scale-95 transition flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+                                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                </svg>
+                                {isExporting ? 'Gerando PNG HD...' : 'Baixar Imagem para Stories'}
+                            </button>
+
+                            <p className="text-xs text-slate-500 mt-2 text-center">
+                                Exportação automática em <strong>1080 × 1920 px</strong> (proporção exata 9:16)
+                            </p>
+                        </div>
+
+                    </main>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
