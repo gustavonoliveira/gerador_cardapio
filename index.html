@@ -42,8 +42,7 @@
         .story-canvas {
             width: 450px;
             height: 800px;
-            background: radial-gradient(circle at 20% 20%, #b52bff 0%, transparent 55%),
-                        linear-gradient(165deg, #9d17ff 0%, #d914b8 48%, #ff007f 100%);
+            background: #FCDAE5;
             position: relative;
             overflow: hidden;
             display: flex;
@@ -54,45 +53,24 @@
             user-select: none;
         }
 
-        /* Adesivo Superior */
-        .top-sticker {
-            background-color: #ffffff;
-            color: #000000;
-            padding: 12px 22px;
-            border-radius: 16px;
+        /* Banner superior e selo inferior: rosa escuro liso */
+        .glam-badge {
+            display: inline-block;
+            max-width: 100%;
+            box-sizing: border-box;
+            padding: 12px 30px;
+            border-radius: 18px;
+            color: #ffffff;
             font-weight: 900;
             font-style: italic;
             text-align: center;
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
-            transform: rotate(-1.5deg);
-            max-width: 100%;
-            box-sizing: border-box;
+            line-height: 1.2;
             white-space: normal;
             word-wrap: break-word;
             overflow-wrap: break-word;
-            line-height: 1.2;
-        }
-
-        /* Selo Inferior */
-        .bottom-sticker {
-            background-color: #ffffff;
-            color: #000000;
-            padding: 12px 22px;
-            border-radius: 16px;
-            font-weight: 900;
-            font-style: italic;
-            text-align: left;
-            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.16);
-            transform: rotate(-5deg);
-            transform-origin: bottom left;
-            display: inline-block;
-            max-width: 85%;
-            box-sizing: border-box;
-            white-space: pre-line;
-            word-wrap: break-word;
-            overflow-wrap: break-word;
-            line-height: 1.15;
-            margin-left: 6px;
+            background: #DB4F88;
+            box-shadow: 0 4px 12px rgba(219, 79, 136, 0.30);
+            text-shadow: 0 1px 4px rgba(120, 0, 50, 0.45);
         }
 
         /* Texto dos produtos blindado contra corte lateral e itálico */
@@ -106,10 +84,9 @@
             overflow-wrap: break-word;
             padding-left: 6px;
             padding-right: 10px; /* Folga extra à direita para a inclinação do itálico */
-            color: #ffffff;
+            color: #6b1240;
             font-weight: 800;
             font-style: italic;
-            text-shadow: 0 2px 6px rgba(0, 0, 0, 0.24);
             line-height: 1.22;
         }
 
@@ -138,6 +115,7 @@
 
         const STORAGE_KEY_INVENTORY = 'menuInventory_v2';
         const STORAGE_KEY_SELECTED = 'menuSelectedIds_v2';
+        const STORAGE_KEY_LOGO = 'menuLogo_v1';
 
         const DEFAULT_ITEMS = [];
 
@@ -145,7 +123,7 @@
          * Redimensiona e comprime imagens via HTML5 Canvas antes de salvar no localStorage,
          * evitando estourar o limite de armazenamento do navegador.
          */
-        function compressImageFile(file, maxDimension = 400, quality = 0.82) {
+        function compressImageFile(file, maxDimension = 400, quality = 0.82, outputType = 'image/jpeg') {
             return new Promise((resolve, reject) => {
                 const reader = new FileReader();
                 reader.onerror = () => reject(new Error('Falha ao ler a imagem selecionada.'));
@@ -173,13 +151,31 @@
                         ctx.drawImage(img, 0, 0, width, height);
 
                         // Exporta em JPEG otimizado para alta compatibilidade com localStorage e html2canvas
-                        const compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
+                        const compressedDataUrl = canvas.toDataURL(outputType, quality);
                         resolve(compressedDataUrl);
                     };
                     img.src = event.target.result;
                 };
                 reader.readAsDataURL(file);
             });
+        }
+
+        // Selo rosa escuro com reflexo (usado no banner superior e no selo inferior)
+        function GlamBadge({ fontSize, preLine, compact, children }) {
+            return (
+                <div style={{ position: 'relative', display: 'inline-block', maxWidth: '100%' }}>
+                    <div
+                        className="glam-badge"
+                        style={{
+                            fontSize: `${fontSize}px`,
+                            whiteSpace: preLine ? 'pre-line' : 'normal',
+                            ...(compact ? { padding: '7px 18px', borderRadius: '13px' } : {}),
+                        }}
+                    >
+                        {children}
+                    </div>
+                </div>
+            );
         }
 
         function App() {
@@ -201,13 +197,17 @@
 
             // Feedback visual (Toast sem alert())
             const [toast, setToast] = useState(null);
-            const [isExporting, setIsExporting] = useState(false);
 
             // Estados de auto-ajuste dinâmico do cardápio
             const [fontSize, setFontSize] = useState(24);
             const [photoSize, setPhotoSize] = useState(76);
             const [itemGap, setItemGap] = useState(20);
             const [topBannerFontSize, setTopBannerFontSize] = useState(22);
+
+            // Logo (topo, centralizado)
+            const [logo, setLogo] = useState('');
+            const [logoSize, setLogoSize] = useState(72);
+            const logoInputRef = useRef(null);
 
             // Escala responsiva da pré-visualização na tela
             const [previewScale, setPreviewScale] = useState(1);
@@ -254,9 +254,30 @@
                     setInventory(DEFAULT_ITEMS);
                     setSelectedIds(DEFAULT_ITEMS.map(item => item.id));
                 } finally {
+                    try {
+                        const savedLogo = localStorage.getItem(STORAGE_KEY_LOGO);
+                        if (savedLogo) {
+                            const parsedLogo = JSON.parse(savedLogo);
+                            setLogo(parsedLogo.image || '');
+                            if (parsedLogo.size) setLogoSize(parsedLogo.size);
+                        }
+                    } catch (err) {
+                        console.error('Erro ao ler o logo:', err);
+                    }
                     setIsLoaded(true);
                 }
             }, []);
+
+            // Salvar logo no localStorage
+            useEffect(() => {
+                if (!isLoaded) return;
+                try {
+                    localStorage.setItem(STORAGE_KEY_LOGO, JSON.stringify({ image: logo, size: logoSize }));
+                } catch (err) {
+                    console.error('Erro ao salvar o logo:', err);
+                    showToast('Memória do navegador cheia. Use um logo menor.', 'error');
+                }
+            }, [logo, logoSize, isLoaded]);
 
             // Salvar inventário no localStorage
             useEffect(() => {
@@ -302,7 +323,7 @@
                 setFontSize(24);
                 setPhotoSize(76);
                 setItemGap(20);
-            }, [selectedIds, inventory, topBannerText, bottomBadgeText]);
+            }, [selectedIds, inventory, topBannerText, bottomBadgeText, logo, logoSize]);
 
             // Ajusta tamanho da fonte do banner superior se o texto ficar muito extenso
             useLayoutEffect(() => {
@@ -340,7 +361,7 @@
                     setPhotoSize(nextPhoto);
                     setItemGap(nextGap);
                 }
-            }, [fontSize, photoSize, itemGap, selectedItems, topBannerText, bottomBadgeText]);
+            }, [fontSize, photoSize, itemGap, selectedItems, topBannerText, bottomBadgeText, logo, logoSize]);
 
             // Upload e compressão de foto
             const handlePhotoUpload = async (e) => {
@@ -360,6 +381,26 @@
                         fileInputRef.current.value = '';
                     }
                 }
+            };
+
+            const handleLogoUpload = async (e) => {
+                const file = e.target.files?.[0];
+                if (!file) return;
+                try {
+                    // PNG para manter fundo transparente
+                    const processed = await compressImageFile(file, 500, 0.92, 'image/png');
+                    setLogo(processed);
+                    showToast('Logo carregado!');
+                } catch (err) {
+                    showToast(err.message || 'Erro ao processar o logo.', 'error');
+                } finally {
+                    if (logoInputRef.current) logoInputRef.current.value = '';
+                }
+            };
+
+            const handleRemoveLogo = () => {
+                setLogo('');
+                if (logoInputRef.current) logoInputRef.current.value = '';
             };
 
             const handleRemoveFormPhoto = () => {
@@ -461,17 +502,12 @@
             // ---- Exportação / compartilhamento (1080x1920px = 450x800 * scale 2.4) ----
             const [isSharing, setIsSharing] = useState(false);
             const preparedFileRef = useRef(null); // imagem já gerada, usada se o navegador exigir um 2º toque
-            const [previewUrl, setPreviewUrl] = useState(null); // imagem mostrada para salvar nas Fotos (iPhone)
-            const isIOS = typeof navigator !== 'undefined' && (
-                /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-                (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
-            );
             const canNativeShare = typeof navigator !== 'undefined' && !!navigator.share && !!navigator.canShare;
 
             // Se o cardápio mudar, descarta a imagem pré-gerada
             useEffect(() => {
                 preparedFileRef.current = null;
-            }, [inventory, selectedIds, topBannerText, bottomBadgeText]);
+            }, [inventory, selectedIds, topBannerText, bottomBadgeText, logo, logoSize]);
 
             const renderStoryCanvas = () => html2canvas(storyCanvasRef.current, {
                 width: 450,
@@ -491,55 +527,7 @@
                 }
             });
 
-            const downloadFile = (file) => {
-                const url = URL.createObjectURL(file);
-                if (isIOS) {
-                    // O iPhone salva downloads em "Arquivos". Para ir às Fotos,
-                    // mostramos a imagem e o usuário segura o dedo sobre ela.
-                    setPreviewUrl(url);
-                    return;
-                }
-                const link = document.createElement('a');
-                link.download = file.name;
-                link.href = url;
-                document.body.appendChild(link);
-                link.click();
-                document.body.removeChild(link);
-                setTimeout(() => URL.revokeObjectURL(url), 2000);
-            };
-
             const makeFileName = () => `cardapio-stories-${new Date().toISOString().slice(0, 10)}.png`;
-
-            const handleDownloadPNG = async () => {
-                if (!storyCanvasRef.current) return;
-                if (selectedItems.length === 0) {
-                    showToast('Selecione pelo menos 1 item para gerar o cardápio.', 'error');
-                    return;
-                }
-
-                setIsExporting(true);
-                try {
-                    const canvas = await renderStoryCanvas();
-                    const dataUrl = canvas.toDataURL('image/png', 1.0);
-                    if (isIOS) {
-                        setPreviewUrl(dataUrl);
-                        return;
-                    }
-                    const link = document.createElement('a');
-                    link.download = makeFileName();
-                    link.href = dataUrl;
-                    document.body.appendChild(link);
-                    link.click();
-                    document.body.removeChild(link);
-
-                    showToast('Imagem 1080×1920px salva com sucesso!');
-                } catch (err) {
-                    console.error('Erro ao exportar PNG:', err);
-                    showToast('Erro ao gerar a imagem. Tente novamente.', 'error');
-                } finally {
-                    setIsExporting(false);
-                }
-            };
 
             // Abre a folha de compartilhamento do celular (Instagram > Stories)
             const handleSharePNG = async () => {
@@ -565,8 +553,7 @@
 
                     // 2) Sem suporte a compartilhar arquivos: baixa a imagem como antes
                     if (!canNativeShare || !navigator.canShare({ files: [file] })) {
-                        downloadFile(file);
-                        showToast(isIOS ? 'Compartilhar não disponível aqui. Salve pela imagem.' : 'Compartilhamento não disponível aqui. Imagem baixada!', 'error');
+                        showToast('Este navegador não permite compartilhar. Abra pelo celular (Safari).', 'error');
                         return;
                     }
 
@@ -587,7 +574,7 @@
                     }
                 } catch (err) {
                     console.error('Erro ao compartilhar:', err);
-                    showToast('Não foi possível compartilhar. Tente baixar a imagem.', 'error');
+                    showToast('Não foi possível compartilhar. Tente novamente.', 'error');
                 } finally {
                     setIsSharing(false);
                 }
@@ -595,28 +582,6 @@
 
             return (
                 <div className="min-h-screen bg-slate-100 text-slate-800 pb-12">
-                    {/* iPhone: imagem para salvar nas Fotos (segurar o dedo na imagem) */}
-                    {previewUrl && (
-                        <div className="fixed inset-0 z-[60] bg-black/90 flex flex-col items-center justify-center p-4 gap-4">
-                            <p className="text-white text-center text-base font-semibold max-w-xs leading-snug">
-                                Segure o dedo sobre a imagem e toque em <span className="text-pink-300">“Adicionar às Fotos”</span>
-                            </p>
-                            <img
-                                src={previewUrl}
-                                alt="Cardápio para Stories"
-                                className="rounded-xl shadow-2xl"
-                                style={{ maxHeight: '68vh', maxWidth: '100%', width: 'auto', height: 'auto', WebkitTouchCallout: 'default', WebkitUserSelect: 'auto', userSelect: 'auto' }}
-                            />
-                            <button
-                                type="button"
-                                onClick={() => setPreviewUrl(null)}
-                                className="bg-white text-slate-800 font-bold py-3 px-10 rounded-2xl active:scale-95 transition"
-                            >
-                                Fechar
-                            </button>
-                        </div>
-                    )}
-
                     {/* Toast de Notificação */}
                     {toast && (
                         <div className="fixed bottom-5 right-5 z-50 animate-bounce">
@@ -689,6 +654,57 @@
                                             placeholder="Ex: Delivery&#10;Retirada"
                                             className="w-full px-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:bg-white focus:ring-2 focus:ring-pink-500 focus:border-pink-500 outline-none transition resize-none"
                                         />
+                                    </div>
+                                    <div className="sm:col-span-2 border-t border-slate-100 pt-4">
+                                        <label className="block text-xs font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                                            Logo (topo, centralizado)
+                                        </label>
+                                        <div className="flex items-center gap-3 flex-wrap">
+                                            <div className="w-14 h-14 rounded-xl border border-slate-200 bg-pink-50 flex items-center justify-center overflow-hidden shrink-0">
+                                                {logo ? (
+                                                    <img src={logo} alt="Logo" className="max-w-full max-h-full object-contain" />
+                                                ) : (
+                                                    <span className="text-xl text-slate-300">🖼️</span>
+                                                )}
+                                            </div>
+                                            <input
+                                                ref={logoInputRef}
+                                                type="file"
+                                                accept="image/*"
+                                                onChange={handleLogoUpload}
+                                                className="hidden"
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => logoInputRef.current?.click()}
+                                                className="px-4 py-2.5 text-sm font-semibold text-purple-700 bg-purple-50 hover:bg-purple-100 border border-purple-200 rounded-xl transition active:scale-95"
+                                            >
+                                                {logo ? 'Trocar logo' : 'Adicionar logo'}
+                                            </button>
+                                            {logo && (
+                                                <button
+                                                    type="button"
+                                                    onClick={handleRemoveLogo}
+                                                    className="px-4 py-2.5 text-sm font-semibold text-red-600 bg-red-50 hover:bg-red-100 border border-red-200 rounded-xl transition active:scale-95"
+                                                >
+                                                    Remover
+                                                </button>
+                                            )}
+                                        </div>
+                                        {logo && (
+                                            <div className="mt-3 flex items-center gap-3">
+                                                <span className="text-xs font-medium text-slate-500 shrink-0">Tamanho</span>
+                                                <input
+                                                    type="range"
+                                                    min="40"
+                                                    max="140"
+                                                    step="2"
+                                                    value={logoSize}
+                                                    onChange={(e) => setLogoSize(Number(e.target.value))}
+                                                    className="w-full max-w-xs accent-pink-600"
+                                                />
+                                            </div>
+                                        )}
                                     </div>
                                 </div>
                             </section>
@@ -952,15 +968,23 @@
                                         {/* CANVAS OFICIAL DO CARDÁPIO (450x800px exatos) */}
                                         <div ref={storyCanvasRef} className="story-canvas story-font">
                                             
-                                            {/* 1) TOPO: Banner Branco Inclinado (flex-shrink: 0) */}
-                                            {topBannerText.trim() && (
-                                                <div className="w-full flex justify-center shrink-0">
-                                                    <div
-                                                        className="top-sticker"
-                                                        style={{ fontSize: `${topBannerFontSize}px` }}
-                                                    >
-                                                        {topBannerText}
-                                                    </div>
+                                            {/* 1) TOPO: logo e banner, ambos centralizados */}
+                                            {(logo || topBannerText.trim()) && (
+                                                <div style={{ width: '100%', flexShrink: 0, display: 'flex', flexDirection: 'column', gap: '14px' }}>
+                                                    {logo && (
+                                                        <div style={{ width: '100%', display: 'flex', justifyContent: 'center' }}>
+                                                            <img
+                                                                src={logo}
+                                                                alt=""
+                                                                style={{ height: `${logoSize}px`, width: 'auto', maxWidth: '200px', objectFit: 'contain' }}
+                                                            />
+                                                        </div>
+                                                    )}
+                                                    {topBannerText.trim() && (
+                                                        <div style={{ width: '100%', display: 'flex', justifyContent: 'center', padding: '0 10px' }}>
+                                                            <GlamBadge fontSize={topBannerFontSize}>{topBannerText}</GlamBadge>
+                                                        </div>
+                                                    )}
                                                 </div>
                                             )}
 
@@ -1048,15 +1072,10 @@
                                                 </div>
                                             </div>
 
-                                            {/* 3) RODAPÉ: Selo Branco Inferior Esquerdo (flex-shrink: 0) */}
+                                            {/* 3) RODAPÉ: selo rosa centralizado (flex-shrink: 0) */}
                                             {bottomBadgeText.trim() && (
-                                                <div className="w-full flex justify-start shrink-0 pt-1">
-                                                    <div
-                                                        className="bottom-sticker"
-                                                        style={{ fontSize: '24px' }}
-                                                    >
-                                                        {bottomBadgeText}
-                                                    </div>
+                                                <div style={{ width: '100%', display: 'flex', justifyContent: 'center', flexShrink: 0, padding: '4px 10px' }}>
+                                                    <GlamBadge fontSize={16} preLine compact>{bottomBadgeText}</GlamBadge>
                                                 </div>
                                             )}
 
@@ -1069,7 +1088,7 @@
                             <button
                                 type="button"
                                 onClick={handleSharePNG}
-                                disabled={isSharing || isExporting || selectedItems.length === 0}
+                                disabled={isSharing || selectedItems.length === 0}
                                 className="mt-5 w-full max-w-sm bg-gradient-to-r from-purple-600 via-pink-600 to-rose-600 hover:from-purple-700 hover:to-rose-700 text-white font-bold text-base py-4 px-6 rounded-2xl shadow-lg hover:shadow-xl transform active:scale-95 transition flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed"
                             >
                                 <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
@@ -1079,22 +1098,9 @@
                             </button>
                             {!canNativeShare && (
                                 <p className="text-xs text-amber-600 mt-2 text-center max-w-sm">
-                                    Este navegador não permite compartilhar direto (precisa de celular e conexão https). Nesse caso a imagem será baixada.
+                                    Este navegador não permite compartilhar imagens. Abra pelo celular, em um link https.
                                 </p>
                             )}
-
-                            {/* Botão de Exportação PNG */}
-                            <button
-                                type="button"
-                                onClick={handleDownloadPNG}
-                                disabled={isExporting || isSharing || selectedItems.length === 0}
-                                className="mt-3 w-full max-w-sm bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-semibold text-sm py-3 px-6 rounded-2xl shadow-sm transform active:scale-95 transition flex items-center justify-center gap-2.5 disabled:opacity-50 disabled:cursor-not-allowed"
-                            >
-                                <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
-                                    <path strokeLinecap="round" strokeLinejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                                </svg>
-                                {isExporting ? 'Gerando PNG HD...' : (isIOS ? 'Salvar nas Fotos' : 'Baixar Imagem para Stories')}
-                            </button>
 
                             <p className="text-xs text-slate-500 mt-2 text-center">
                                 Exportação automática em <strong>1080 × 1920 px</strong> (proporção exata 9:16)
