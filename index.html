@@ -19,8 +19,6 @@
     <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
     <!-- Babel para JSX -->
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <!-- html2canvas para exportação em alta resolução -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" crossorigin></script>
     <!-- Fontes Google: Inter (UI) e Montserrat/Poppins (Stories) -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -150,7 +148,7 @@
                         const ctx = canvas.getContext('2d');
                         ctx.drawImage(img, 0, 0, width, height);
 
-                        // Exporta em JPEG otimizado para alta compatibilidade com localStorage e html2canvas
+                        // Exporta em JPEG otimizado para alta compatibilidade com localStorage
                         const compressedDataUrl = canvas.toDataURL(outputType, quality);
                         resolve(compressedDataUrl);
                     };
@@ -160,12 +158,186 @@
             });
         }
 
+
+        // ---------------------------------------------------------------
+        // Exportação da imagem: desenha direto no canvas, usando as posições
+        // que o navegador já calculou na pré-visualização. Assim o texto fica
+        // centralizado nas caixas e as fotos são recortadas (não esticadas).
+        // ---------------------------------------------------------------
+        function drawRoundedRect(ctx, x, y, w, h, r) {
+            const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+            ctx.beginPath();
+            ctx.moveTo(x + rr, y);
+            ctx.lineTo(x + w - rr, y);
+            ctx.arcTo(x + w, y, x + w, y + rr, rr);
+            ctx.lineTo(x + w, y + h - rr);
+            ctx.arcTo(x + w, y + h, x + w - rr, y + h, rr);
+            ctx.lineTo(x + rr, y + h);
+            ctx.arcTo(x, y + h, x, y + h - rr, rr);
+            ctx.lineTo(x, y + rr);
+            ctx.arcTo(x, y, x + rr, y, rr);
+            ctx.closePath();
+        }
+
+        // Quebra o texto de um elemento nas mesmas linhas que o navegador mostrou
+        function getTextLines(el) {
+            const lines = [];
+            let cur = null;
+            const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+            const range = document.createRange();
+            const pictographic = /\p{Extended_Pictographic}/u;
+            while (walker.nextNode()) {
+                const node = walker.currentNode;
+                const text = node.nodeValue;
+                let i = 0;
+                for (const ch of text) {
+                    const len = ch.length;
+                    range.setStart(node, i);
+                    range.setEnd(node, i + len);
+                    i += len;
+                    if (ch === '\n' || ch === '\r') continue;
+                    const rects = range.getClientRects();
+                    if (!rects.length) continue;
+                    const r = rects[0];
+                    if (r.width === 0 && ch.trim() === '') continue;
+                    const emoji = pictographic.test(ch);
+                    if (!cur || (cur.hasMetrics && r.top > cur.top + (cur.bottom - cur.top) * 0.6)) {
+                        cur = { text: '', left: r.left, top: r.top, bottom: r.bottom, hasMetrics: !emoji };
+                        lines.push(cur);
+                    }
+                    cur.text += ch;
+                    if (!emoji) {
+                        if (!cur.hasMetrics) {
+                            cur.top = r.top; cur.bottom = r.bottom; cur.hasMetrics = true;
+                        } else {
+                            cur.top = Math.min(cur.top, r.top);
+                            cur.bottom = Math.max(cur.bottom, r.bottom);
+                        }
+                    }
+                }
+            }
+            return lines.filter(l => l.text.trim() !== '');
+        }
+
+        async function renderStoryToCanvas(root, scale = 2.4) {
+            const W = 450, H = 800;
+            const canvas = document.createElement('canvas');
+            canvas.width = Math.round(W * scale);
+            canvas.height = Math.round(H * scale);
+            const ctx = canvas.getContext('2d');
+            ctx.scale(scale, scale);
+
+            // Garante que as fontes do cardápio estão carregadas
+            if (document.fonts && document.fonts.load) {
+                try {
+                    await Promise.all([
+                        document.fonts.load("italic 800 24px 'Montserrat'"),
+                        document.fonts.load("italic 900 22px 'Montserrat'"),
+                    ]);
+                    await document.fonts.ready;
+                } catch (e) { /* segue com a fonte disponível */ }
+            }
+
+            const rootRect = root.getBoundingClientRect();
+            const k = rootRect.width / W; // a pré-visualização pode estar reduzida
+            const px = (v) => parseFloat(v) || 0;
+
+            // Fundo
+            ctx.fillStyle = getComputedStyle(root).backgroundColor || '#FCDAE5';
+            ctx.fillRect(0, 0, W, H);
+
+            const nodes = root.querySelectorAll('[data-export]');
+            for (const el of nodes) {
+                const kind = el.getAttribute('data-export');
+                const rect = el.getBoundingClientRect();
+                const x = (rect.left - rootRect.left) / k;
+                const y = (rect.top - rootRect.top) / k;
+                const w = rect.width / k;
+                const h = rect.height / k;
+                const cs = getComputedStyle(el);
+
+                if (kind === 'contain' || kind === 'cover') {
+                    const nw = el.naturalWidth, nh = el.naturalHeight;
+                    if (!nw || !nh) continue;
+                    const radius = px(cs.borderTopLeftRadius);
+                    const bw = px(cs.borderTopWidth);
+
+                    if (bw > 0) {
+                        // moldura branca com sombra
+                        ctx.save();
+                        ctx.shadowColor = 'rgba(0, 0, 0, 0.24)';
+                        ctx.shadowBlur = 12 * scale;
+                        ctx.shadowOffsetY = 4 * scale;
+                        ctx.fillStyle = cs.borderTopColor || '#ffffff';
+                        drawRoundedRect(ctx, x, y, w, h, radius);
+                        ctx.fill();
+                        ctx.restore();
+                    }
+
+                    const ix = x + bw, iy = y + bw, iw = w - 2 * bw, ih = h - 2 * bw;
+                    ctx.save();
+                    drawRoundedRect(ctx, ix, iy, iw, ih, Math.max(0, radius - bw));
+                    ctx.clip();
+                    if (kind === 'cover') {
+                        const sc = Math.max(iw / nw, ih / nh);
+                        const sw = iw / sc, sh = ih / sc;
+                        ctx.drawImage(el, (nw - sw) / 2, (nh - sh) / 2, sw, sh, ix, iy, iw, ih);
+                    } else {
+                        const sc = Math.min(iw / nw, ih / nh);
+                        const dw = nw * sc, dh = nh * sc;
+                        ctx.drawImage(el, ix + (iw - dw) / 2, iy + (ih - dh) / 2, dw, dh);
+                    }
+                    ctx.restore();
+                    continue;
+                }
+
+                if (kind === 'badge') {
+                    // caixa rosa
+                    ctx.save();
+                    ctx.shadowColor = 'rgba(219, 79, 136, 0.30)';
+                    ctx.shadowBlur = 12 * scale;
+                    ctx.shadowOffsetY = 4 * scale;
+                    ctx.fillStyle = cs.backgroundColor;
+                    drawRoundedRect(ctx, x, y, w, h, px(cs.borderTopLeftRadius));
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                if (kind === 'badge' || kind === 'text') {
+                    const font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+                    ctx.save();
+                    ctx.font = font;
+                    ctx.textAlign = 'left';
+                    ctx.textBaseline = 'alphabetic';
+                    ctx.fillStyle = cs.color;
+                    if (kind === 'badge') {
+                        ctx.shadowColor = 'rgba(120, 0, 50, 0.45)';
+                        ctx.shadowBlur = 4 * scale;
+                        ctx.shadowOffsetY = 1 * scale;
+                    }
+                    const fontSize = px(cs.fontSize);
+                    for (const line of getTextLines(el)) {
+                        const m = ctx.measureText(line.text);
+                        const asc = m.fontBoundingBoxAscent || fontSize * 0.97;
+                        const desc = m.fontBoundingBoxDescent || fontSize * 0.25;
+                        // centro da linha no DOM -> baseline que centraliza a fonte nessa linha
+                        const cy = ((line.top + line.bottom) / 2 - rootRect.top) / k;
+                        const baseline = cy + (asc - desc) / 2;
+                        ctx.fillText(line.text.trimEnd(), (line.left - rootRect.left) / k, baseline);
+                    }
+                    ctx.restore();
+                }
+            }
+            return canvas;
+        }
+
         // Selo rosa escuro com reflexo (usado no banner superior e no selo inferior)
         function GlamBadge({ fontSize, preLine, compact, children }) {
             return (
                 <div style={{ position: 'relative', display: 'inline-block', maxWidth: '100%' }}>
                     <div
                         className="glam-badge"
+                        data-export="badge"
                         style={{
                             fontSize: `${fontSize}px`,
                             whiteSpace: preLine ? 'pre-line' : 'normal',
@@ -509,23 +681,7 @@
                 preparedFileRef.current = null;
             }, [inventory, selectedIds, topBannerText, bottomBadgeText, logo, logoSize]);
 
-            const renderStoryCanvas = () => html2canvas(storyCanvasRef.current, {
-                width: 450,
-                height: 800,
-                scale: 2.4,
-                useCORS: true,
-                backgroundColor: null,
-                logging: false,
-                onclone: (clonedDoc) => {
-                    // Remove qualquer escala visual no clone para captura 1:1 sem distorção
-                    const clonedWrapper = clonedDoc.getElementById('story-transform-wrapper');
-                    if (clonedWrapper) {
-                        clonedWrapper.style.transform = 'none';
-                        clonedWrapper.style.width = '450px';
-                        clonedWrapper.style.height = '800px';
-                    }
-                }
-            });
+            const renderStoryCanvas = () => renderStoryToCanvas(storyCanvasRef.current, 2.4);
 
             const makeFileName = () => `cardapio-stories-${new Date().toISOString().slice(0, 10)}.png`;
 
@@ -976,6 +1132,7 @@
                                                             <img
                                                                 src={logo}
                                                                 alt=""
+                                                                data-export="contain"
                                                                 style={{ height: `${logoSize}px`, width: 'auto', maxWidth: '200px', objectFit: 'contain' }}
                                                             />
                                                         </div>
@@ -1032,6 +1189,7 @@
                                                                 <img
                                                                     src={item.image}
                                                                     alt=""
+                                                                    data-export="cover"
                                                                     style={{
                                                                         width: `${photoSize}px`,
                                                                         height: `${photoSize}px`,
@@ -1053,8 +1211,8 @@
                                                                     flex: item.image ? '1 1 0%' : '0 1 100%',
                                                                 }}
                                                             >
-                                                                <div>{item.name}</div>
-                                                                <div style={{ marginTop: '2px' }}>
+                                                                <div data-export="text">{item.name}</div>
+                                                                <div data-export="text" style={{ marginTop: '2px' }}>
                                                                     R$ {item.price}
                                                                 </div>
                                                             </div>
