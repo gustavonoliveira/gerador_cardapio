@@ -117,7 +117,7 @@
         const STORAGE_KEY_TEXTS = 'menuTexts_v1';
 
         // Textos padrão (podem ser apagados e trocados pelo usuário)
-        const DEFAULT_BANNER_TEXT = 'Loja aberta até às';
+        const DEFAULT_BANNER_TEXT = 'Aberto até às';
         const DEFAULT_BADGE_TEXT = 'Temos entrega própria\nPeça também pelo iFood';
         const HOUR_OPTIONS = Array.from({ length: 24 }, (_, i) => String(i).padStart(2, '0'));      // 00–23 (24 horas)
         const MINUTE_OPTIONS = Array.from({ length: 12 }, (_, i) => String(i * 5).padStart(2, '0')); // 00, 05, ... 55
@@ -186,13 +186,21 @@
             ctx.closePath();
         }
 
-        // Quebra o texto de um elemento nas mesmas linhas que o navegador mostrou
+        // Quebra o texto de um elemento nas mesmas linhas que o navegador mostrou.
+        // A 1ª letra depois de um Enter (quebra manual) não é usada para medir posição,
+        // porque alguns navegadores informam um retângulo impreciso para ela.
         function getTextLines(el) {
             const lines = [];
             let cur = null;
+            let forceNew = true; // a próxima letra começa uma linha (início do texto ou depois de Enter)
             const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
             const range = document.createRange();
             const pictographic = /\p{Extended_Pictographic}/u;
+            const median = (arr) => {
+                const a = [...arr].sort((x, y) => x - y);
+                return a[Math.floor(a.length / 2)];
+            };
+
             while (walker.nextNode()) {
                 const node = walker.currentNode;
                 const text = node.nodeValue;
@@ -202,28 +210,47 @@
                     range.setStart(node, i);
                     range.setEnd(node, i + len);
                     i += len;
-                    if (ch === '\n' || ch === '\r') continue;
+                    if (ch === '\n' || ch === '\r') { forceNew = true; continue; }
                     const rects = range.getClientRects();
                     if (!rects.length) continue;
                     const r = rects[0];
                     if (r.width === 0 && ch.trim() === '') continue;
                     const emoji = pictographic.test(ch);
-                    if (!cur || (cur.hasMetrics && r.top > cur.top + (cur.bottom - cur.top) * 0.6)) {
-                        cur = { text: '', left: r.left, top: r.top, bottom: r.bottom, hasMetrics: !emoji };
+
+                    let startsLine = false;
+                    let trusted = true;
+                    if (!cur) {
+                        startsLine = true; // 1ª letra do texto
+                    } else if (forceNew) {
+                        startsLine = true; // 1ª letra depois de Enter: posição não confiável
+                        trusted = false;
+                    } else if (!emoji && cur.ref && r.top > cur.ref.top + (cur.ref.bottom - cur.ref.top) * 0.6) {
+                        startsLine = true; // quebra automática de linha (confiável)
+                    }
+                    if (startsLine) {
+                        cur = { text: '', tops: [], bottoms: [], ref: null, firstLeft: r.left, firstTrusted: trusted, lastRight: null, fb: r };
                         lines.push(cur);
+                        forceNew = false;
                     }
                     cur.text += ch;
-                    if (!emoji) {
-                        if (!cur.hasMetrics) {
-                            cur.top = r.top; cur.bottom = r.bottom; cur.hasMetrics = true;
-                        } else {
-                            cur.top = Math.min(cur.top, r.top);
-                            cur.bottom = Math.max(cur.bottom, r.bottom);
-                        }
+                    if (ch.trim() !== '') cur.lastRight = r.right;
+                    if (trusted && !emoji) {
+                        cur.tops.push(r.top);
+                        cur.bottoms.push(r.bottom);
+                        cur.ref = r;
                     }
                 }
             }
-            return lines.filter(l => l.text.trim() !== '');
+            return lines
+                .filter(l => l.text.trim() !== '')
+                .map(l => ({
+                    text: l.text,
+                    top: l.tops.length ? median(l.tops) : l.fb.top,
+                    bottom: l.bottoms.length ? median(l.bottoms) : l.fb.bottom,
+                    firstLeft: l.firstLeft,
+                    firstTrusted: l.firstTrusted,
+                    lastRight: l.lastRight,
+                }));
         }
 
         async function renderStoryToCanvas(root, scale = 2.4) {
@@ -330,7 +357,11 @@
                         // centro da linha no DOM -> baseline que centraliza a fonte nessa linha
                         const cy = ((line.top + line.bottom) / 2 - rootRect.top) / k;
                         const baseline = cy + (asc - desc) / 2;
-                        ctx.fillText(line.text.trimEnd(), (line.left - rootRect.left) / k, baseline);
+                        const lineText = line.text.trimEnd();
+                        const lineW = ctx.measureText(lineText).width;
+                        // início da linha: pela 1ª letra, ou (depois de Enter) pelo fim da linha
+                        const leftDom = line.firstTrusted ? line.firstLeft : (line.lastRight - lineW * k);
+                        ctx.fillText(lineText, (leftDom - rootRect.left) / k, baseline);
                     }
                     ctx.restore();
                 }
